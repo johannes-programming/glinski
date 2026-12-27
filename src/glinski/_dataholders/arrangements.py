@@ -7,58 +7,64 @@ from glinski._enums import *
 from .pieces import *
 
 # __all__
-__all__ = ['Arrangement']
+__all__ = ["Arrangement"]
 
 
 # global constants
 CELLS = tuple(Cell)
 OPTIONAL_PIECES = typing.Optional[Piece]
 
+
 # Arrangement
 @dataclass(frozen=True)
 class BaseArrangement:
     # fields
-    _data:typing.Tuple[Piece]
+    _data: tuple[Piece]
 
     # methods
     #   dunder
-    def __getitem__(self, key:Cell) -> OPTIONAL_PIECES:
+    def __getitem__(self, key: Cell) -> OPTIONAL_PIECES:
         if type(key) is not Cell:
             raise TypeError(key)
         i = CELLS.index(key)
         ans = self._data[i]
         return ans
-    
+
     #   protected
     @classmethod
-    def _text(cls, 
-        piece:OPTIONAL_PIECES, /, *, 
-        unicode:bool,
+    def _text(
+        cls,
+        piece: OPTIONAL_PIECES,
+        /,
+        *,
+        unicode: bool,
     ) -> str:
         if piece is None:
-            return '.'
+            return "."
         if unicode:
             return piece.unicode_symbol()
         else:
             return piece.symbol()
-    
-    def _zip(self) -> typing.Iterable[typing.Tuple[Cell, OPTIONAL_PIECES]]:
+
+    def _zip(self) -> typing.Iterable[tuple[Cell, OPTIONAL_PIECES]]:
         return zip(CELLS, self._data)
-    
 
     #   public
-    def apply(self, 
-        dictionary:typing.Dict[Cell, OPTIONAL_PIECES]={},
+    def apply(
+        self,
+        dictionary: dict[Cell, OPTIONAL_PIECES] = {},
     ) -> typing.Self:
         cls = type(self)
         info = self.to_dict()
         info.update(dictionary)
         ans = cls(info)
         return ans
-    
-    def attackers(self, 
-        cell:Cell, *,
-        player:typing.Optional[Player]=None,
+
+    def attackers(
+        self,
+        cell: Cell,
+        *,
+        player: Player | None = None,
     ):
         if type(cell) is not Cell:
             raise TypeError(cell)
@@ -79,11 +85,13 @@ class BaseArrangement:
                             ans.add(c)
                     break
         return ans
-    
-    def attacks(self,
-        cell:Cell, *,
-        piece:typing.Optional[Piece]=None,
-    ) -> typing.Optional[typing.Set[Cell]]:
+
+    def attacks(
+        self,
+        cell: Cell,
+        *,
+        piece: Piece | None = None,
+    ) -> set[Cell] | None:
         if type(cell) is not Cell:
             raise TypeError(cell)
         if piece is None:
@@ -104,8 +112,8 @@ class BaseArrangement:
                     ans.add(c)
                 break
         return ans
-    
-    def checkers(self, player:Player) -> typing.Set[Cell]:
+
+    def checkers(self, player: Player) -> set[Cell]:
         ans = set()
         for c, p in self._zip():
             if p is None:
@@ -128,16 +136,17 @@ class BaseArrangement:
                 dictionary[k.vflip()] = v.invert()
         ans = cls(dictionary)
         return ans
-    
-    def is_check(self, turn:Player) -> bool:
+
+    def is_check(self, turn: Player) -> bool:
         return bool(len(self.checkers(turn.invert())))
-    
-    def items(self,
-    ) -> typing.List[typing.Tuple[Cell, OPTIONAL_PIECES]]:
+
+    def items(
+        self,
+    ) -> list[tuple[Cell, OPTIONAL_PIECES]]:
         return list(self._zip())
-    
+
     @classmethod
-    def keys(self) -> typing.List[Cell]:
+    def keys(self) -> list[Cell]:
         return list(CELLS)
 
     @classmethod
@@ -152,7 +161,7 @@ class BaseArrangement:
         empty = [" "] * 11
         hspacer = " " * hpad
         emptyline = hspacer.join(hspacer)
-        vspacer = emptyline.join(['\n'] * (vpad + 1))
+        vspacer = emptyline.join(["\n"] * (vpad + 1))
         table = [list(empty) for i in range(21)]
         for cell in Cell:
             desc = cell.value.description()
@@ -164,14 +173,14 @@ class BaseArrangement:
         lines = [hspacer.join(row) for row in table]
         ans = vspacer.join(lines)
         return ans
-    
-    def to_dict(self) -> typing.Dict[str, OPTIONAL_PIECES]:
+
+    def to_dict(self) -> dict[str, OPTIONAL_PIECES]:
         return dict(self._zip())
-    
-    def values(self) -> typing.List[OPTIONAL_PIECES]:
+
+    def values(self) -> list[OPTIONAL_PIECES]:
         return list(self._data)
-    
-    def where(self, *pieces:OPTIONAL_PIECES) -> typing.Set[Cell]:
+
+    def where(self, *pieces: OPTIONAL_PIECES) -> set[Cell]:
         ans = set()
         for c, v in self._zip():
             if v in pieces:
@@ -179,10 +188,10 @@ class BaseArrangement:
         return ans
 
 
-
 class Arrangement(BaseArrangement):
-    def __init__(self, 
-        dictionary:typing.Dict[Cell, OPTIONAL_PIECES]={},
+    def __init__(
+        self,
+        dictionary: dict[Cell, OPTIONAL_PIECES] = {},
     ) -> None:
         data = [None] * len(CELLS)
         for k, v in dictionary.items():
@@ -194,10 +203,9 @@ class Arrangement(BaseArrangement):
         super().__init__(
             _data=tuple(data),
         )
+
     def __repr__(self) -> str:
         return str(self)
+
     def __str__(self) -> str:
         return self.text()
-
-
-

@@ -7,26 +7,29 @@ from glinski._enums import *
 
 from .motions import *
 
-__all__ = ['AttackerFinder']
+__all__ = ["AttackerFinder"]
+
 
 @dataclass(frozen=True)
 class BaseAttackerFinder:
-    motion:Motion
-    scaled:typing.FrozenSet[PieceKind]
-    unscaled:typing.FrozenSet[PieceKind]
+    motion: Motion
+    scaled: frozenset[PieceKind]
+    unscaled: frozenset[PieceKind]
 
-    def _direction(self, *,
-        origin:Cell, 
-        unit:Vector,
+    def _direction(
+        self,
+        *,
+        origin: Cell,
+        unit: Vector,
     ) -> typing.Generator[
-        typing.Tuple[Cell, typing.FrozenSet[PieceKind]], 
-        None, 
+        tuple[Cell, frozenset[PieceKind]],
+        None,
         None,
     ]:
         maxfactor = 100 if len(self.scaled) else 1
         generator = origin.count_up(
             start=1,
-            stop=maxfactor+1,
+            stop=maxfactor + 1,
             vector=unit,
         )
         for n, cell in generator:
@@ -34,7 +37,8 @@ class BaseAttackerFinder:
                 yield cell, self.scaled.union(self.unscaled)
             else:
                 yield cell, self.scaled
-    def directions(self, origin:Cell):
+
+    def directions(self, origin: Cell):
         if type(origin) is not Cell:
             raise TypeError(origin)
         for unit in self.motion:
@@ -42,11 +46,12 @@ class BaseAttackerFinder:
 
 
 class AttackerFinder(BaseAttackerFinder):
-    def __init__(self, 
+    def __init__(
+        self,
         *,
-        motion:Motion,
-        scaled:typing.Iterable[PieceKind]=[],
-        unscaled:typing.Iterable[PieceKind]=[],
+        motion: Motion,
+        scaled: typing.Iterable[PieceKind] = [],
+        unscaled: typing.Iterable[PieceKind] = [],
     ) -> None:
         if type(motion) is not Motion:
             raise TypeError(motion)
@@ -61,10 +66,3 @@ class AttackerFinder(BaseAttackerFinder):
             scaled=scaled,
             unscaled=unscaled,
         )
-    
-
-
-
-
-
-

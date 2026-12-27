@@ -2,18 +2,22 @@ from dataclasses import dataclass
 
 from glinski._enums import *
 
-__all__ = ['Termination']
+__all__ = ["Termination"]
+
 
 @dataclass(frozen=True)
 class BaseTermination:
-    kind:TerminationKind
-    subject:Player
-    outcome:Outcome
+    kind: TerminationKind
+    subject: Player
+    outcome: Outcome
+
 
 class Termination(BaseTermination):
-    def __init__(self, *, 
-        kind:TerminationKind,
-        subject:Player,
+    def __init__(
+        self,
+        *,
+        kind: TerminationKind,
+        subject: Player,
     ):
         if type(kind) is not TerminationKind:
             raise TypeError(kind)
@@ -31,6 +35,3 @@ class Termination(BaseTermination):
             outcome=outcome,
             subject=subject,
         )
-        
-        
-

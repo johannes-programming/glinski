@@ -5,12 +5,12 @@ from enum import Enum
 
 from .players import *
 
-__all__ = ['PieceKind']
-
+__all__ = ["PieceKind"]
 
 
 NOTATIONS = None
 PROMOTIONS = None
+
 
 class PieceKind(Enum):
     PAWN = 1
@@ -19,6 +19,7 @@ class PieceKind(Enum):
     ROOK = 4
     QUEEN = 5
     KING = 6
+
     @classmethod
     def by_notation(cls, value, /) -> typing.Self:
         value = str(value)
@@ -26,21 +27,25 @@ class PieceKind(Enum):
             if v == value:
                 return k
         raise ValueError(value)
+
     def notation(self) -> str:
         return NOTATIONS[self]
+
     def promotion(self) -> bool:
         return self in PROMOTIONS
+
     @classmethod
-    def promotions(cls) -> typing.Set[typing.Self]:
+    def promotions(cls) -> set[typing.Self]:
         return PROMOTIONS
 
+
 NOTATIONS = {
-    PieceKind.PAWN:"",
-    PieceKind.KNIGHT:"N",
-    PieceKind.BISHOP:"B",
-    PieceKind.ROOK:"R",
-    PieceKind.QUEEN:"Q",
-    PieceKind.KING:"K",
+    PieceKind.PAWN: "",
+    PieceKind.KNIGHT: "N",
+    PieceKind.BISHOP: "B",
+    PieceKind.ROOK: "R",
+    PieceKind.QUEEN: "Q",
+    PieceKind.KING: "K",
 }
 PROMOTIONS = {
     PieceKind.KNIGHT,
@@ -48,5 +53,3 @@ PROMOTIONS = {
     PieceKind.ROOK,
     PieceKind.QUEEN,
 }
-
-

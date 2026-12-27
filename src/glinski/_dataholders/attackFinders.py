@@ -7,31 +7,35 @@ from glinski._enums import *
 
 from .motions import *
 
-__all__ = ['AttackFinder']
+__all__ = ["AttackFinder"]
+
 
 @dataclass(frozen=True)
 class BaseAttackFinder:
     # fields
     maxfactor: int
-    motions: typing.FrozenSet[Motion]
+    motions: frozenset[Motion]
 
     # methods
     #   private
-    def _direction(self, 
-        origin:Cell, *,
-        unit:Vector,
+    def _direction(
+        self,
+        origin: Cell,
+        *,
+        unit: Vector,
     ) -> typing.Generator[Cell, None, None]:
         generator = origin.count_up(
             start=1,
-            stop=self.maxfactor+1,
+            stop=self.maxfactor + 1,
             vector=unit,
         )
         for n, cell in generator:
             yield cell
-    
+
     #   public
-    def directions(self, 
-        origin:Cell,
+    def directions(
+        self,
+        origin: Cell,
     ) -> typing.Generator[
         typing.Generator[Cell, None, None],
         None,
@@ -42,18 +46,17 @@ class BaseAttackFinder:
         for m in self.motions:
             for u in m:
                 yield self._direction(origin, unit=u)
-    
+
     @property
     def radii(self):
         return frozenset(abs(m) for m in self.motions)
 
-    
-
 
 class AttackFinder(BaseAttackFinder):
-    def __init__(self, 
+    def __init__(
+        self,
         *motions,
-        maxfactor:int = 100,
+        maxfactor: int = 100,
     ):
         if type(maxfactor) is not int:
             raise TypeError(maxfactor)
@@ -62,6 +65,6 @@ class AttackFinder(BaseAttackFinder):
             if type(motion) is not Motion:
                 raise TypeError(motion)
         super().__init__(
-            maxfactor=maxfactor, 
+            maxfactor=maxfactor,
             motions=motions,
         )

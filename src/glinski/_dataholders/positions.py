@@ -13,25 +13,24 @@ from .moves import *
 from .pieces import *
 from .terminations import *
 
-__all__ = ['Position']
-
+__all__ = ["Position"]
 
 
 DEFAULT_ARRANGEMENT = Arrangement()
 
+
 @dataclass(frozen=True)
 class BasePosition:
-
     # fields
-    arrangement:Arrangement
-    ep_column:typing.Optional[Column]
-    turn:Player
+    arrangement: Arrangement
+    ep_column: Column | None
+    turn: Player
 
     # method
 
     #   protected
-    
-    def _moveCharacter(self, move:Move) -> MoveCharacter:
+
+    def _moveCharacter(self, move: Move) -> MoveCharacter:
         if type(move) is not Move:
             raise TypeError(move)
         ans = MoveCharacter()
@@ -60,9 +59,10 @@ class BasePosition:
             if ans.target is not None:
                 raise UnsoundMoveError
         return ans
-                
-    def _pawn_to_cells(self, 
-        pawncell:Cell,
+
+    def _pawn_to_cells(
+        self,
+        pawncell: Cell,
     ) -> typing.Generator[Cell, None, None]:
         attacks = self.arrangement.attacks(pawncell)
         for a in attacks:
@@ -79,26 +79,21 @@ class BasePosition:
                 break
             elif n == 1:
                 yield advance
-            elif pawncell.native() != self.arrangement[pawncell]:
-                break
-            elif self.arrangement[advance] is not None:
+            elif (
+                pawncell.native() != self.arrangement[pawncell]
+                or self.arrangement[advance] is not None
+            ):
                 break
             else:
                 yield advance
-                    
-
-
-
-
-
 
     #   public
 
-    def apply(self, move:Move):
+    def apply(self, move: Move):
         cls = type(self)
 
         moveCharacter = self._moveCharacter(move)
-        
+
         # arrangement
         arrange = dict()
         arrange[move.from_cell] = None
@@ -120,48 +115,51 @@ class BasePosition:
         if moveCharacter.subject.kind == PieceKind.PAWN:
             if abs(move.vector()) == 2:
                 walk = consts.vectors.PAWN_WALKS_BY_PLAYER[self.turn]
-                attack_motion = consts.motions.PAWN_ATTACKS_BY_PLAYER[self.turn]
+                attack_motion = consts.motions.PAWN_ATTACKS_BY_PLAYER[
+                    self.turn
+                ]
                 for attack in attack_motion:
                     hand = walk + attack
                     try:
                         victimcell = move.from_cell.apply(hand)
                     except ValueError:
                         continue
-                    if self.arrangement[victimcell] != moveCharacter.subject.invert():
+                    if (
+                        self.arrangement[victimcell]
+                        != moveCharacter.subject.invert()
+                    ):
                         continue
                     ep_column = move.from_cell.column()
                     break
-        
+
         return cls(
             arrangement=arrangement,
             ep_column=ep_column,
             turn=self.turn.invert(),
         )
 
-    def ep_cell(self) -> typing.Optional[Cell]:
+    def ep_cell(self) -> Cell | None:
         if self.ep_column is None:
             return None
         return self.ep_column.ep_cell(self.turn)
-    
-
 
     def is_anticheck(self) -> bool:
         return self.arrangement.is_check(turn=self.turn.invert())
-    
-    def is_capture(self, move:Move) -> bool:
+
+    def is_capture(self, move: Move) -> bool:
         return self._moveCharacter(move).is_capture()
-    
+
     def is_check(self) -> bool:
         return self.arrangement.is_check(turn=self.turn)
-    
+
     def is_checkmate(self) -> bool:
         if not self.is_check():
             return False
         return not len(self.legal_moves())
 
-    def is_en_passant(self, move:Move) -> bool:
+    def is_en_passant(self, move: Move) -> bool:
         return self._moveCharacter(move).ep
-    
+
     def is_legal(self) -> bool:
         if self.is_anticheck():
             return False
@@ -172,7 +170,9 @@ class BasePosition:
             attack_motion = consts.motions.PAWN_ATTACKS_BY_PLAYER[self.turn]
             further = self.ep_cell().apply(-walk)
             ep_victim = self.arrangement[further]
-            if ep_victim != Piece(kind=PieceKind.PAWN, player=self.turn.invert()):
+            if ep_victim != Piece(
+                kind=PieceKind.PAWN, player=self.turn.invert()
+            ):
                 return False
             ep_attacking_cells = set()
             for attack in attack_motion:
@@ -180,7 +180,7 @@ class BasePosition:
             ep_attackers = {self.arrangement[c] for c in ep_attacking_cells}
             if ep_victim.invert() not in ep_attackers:
                 return False
-        kingthere = {player:False for player in Player}
+        kingthere = {player: False for player in Player}
         for c, p in self.arrangement.items():
             if p is None:
                 continue
@@ -194,46 +194,43 @@ class BasePosition:
         if not all(kingthere.values()):
             return False
         return True
-        
-    def is_legal_move(self, move:Move) -> bool:
+
+    def is_legal_move(self, move: Move) -> bool:
         if not self.is_sound_move(move):
             return False
         afterwards = self.apply(move)
         ans = not afterwards.is_anticheck()
         return ans
-        
-    def is_sound_move(self, move:Move) -> bool:
+
+    def is_sound_move(self, move: Move) -> bool:
         try:
             self._moveCharacter(move)
         except UnsoundMoveError:
             return False
         else:
             return True
-        
+
     def is_stalemate(self) -> bool:
         if self.is_check():
             return False
         return not len(self.legal_moves())
-    
-    def is_zeroing(self, move:Move) -> bool:
+
+    def is_zeroing(self, move: Move) -> bool:
         character = self._moveCharacter(move)
         if character.subject.kind == PieceKind.PAWN:
             return True
         if character.is_capture():
             return True
         return False
-    
 
-
-
-    def legal_moves(self) -> typing.Set[Move]:
+    def legal_moves(self) -> set[Move]:
         ans = set()
         for move in self.sound_moves():
             afterwards = self.apply(move)
             if not afterwards.is_anticheck():
                 ans.add(move)
         return ans
-            
+
     @classmethod
     def native(cls):
         return cls(
@@ -241,7 +238,7 @@ class BasePosition:
             ep_column=None,
             turn=Player.WHITE,
         )
-    
+
     def replace(self, **kwargs) -> typing.Self:
         cls = type(self)
         dictionary = asdict(self)
@@ -249,7 +246,7 @@ class BasePosition:
         ans = cls(**dictionary)
         return ans
 
-    def sound_moves(self) -> typing.Set[Move]:
+    def sound_moves(self) -> set[Move]:
         ans = set()
         for c, p in self.arrangement.items():
             if p is None:
@@ -284,7 +281,7 @@ class BasePosition:
                     )
                     ans.add(move)
         return ans
-    
+
     def termination(self):
         if len(self.position().legal_moves()):
             return None
@@ -297,22 +294,15 @@ class BasePosition:
             subject=self.turn.invert(),
         )
         return ans
-    
-
-
-
-
-
-
-
-
 
 
 class Position(BasePosition):
-    def __init__(self, *,
-        arrangement:Arrangement=DEFAULT_ARRANGEMENT,
-        ep_column:typing.Optional[Column]=None,
-        turn:Player=Player.WHITE,
+    def __init__(
+        self,
+        *,
+        arrangement: Arrangement = DEFAULT_ARRANGEMENT,
+        ep_column: Column | None = None,
+        turn: Player = Player.WHITE,
     ):
         if type(arrangement) is not Arrangement:
             raise TypeError(arrangement)
@@ -326,4 +316,3 @@ class Position(BasePosition):
             ep_column=ep_column,
             turn=turn,
         )
-

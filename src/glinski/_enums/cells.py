@@ -14,17 +14,14 @@ from .players import *
 
 # __all__
 __all__ = [
-    'Cell',
-    'Column',
+    "Cell",
+    "Column",
 ]
 
 
 # global variables
 NATIVES = dict()
 CELLS = None
-
-
-
 
 
 # Column
@@ -40,18 +37,21 @@ class Column(IntEnum):
     i = 9
     k = 10
     l = 11
-    def _pawnstart(self, player:Player) -> int:
+
+    def _pawnstart(self, player: Player) -> int:
         if type(player) is not Player:
             raise TypeError(player)
         if player == Player.WHITE:
             return self.height() - 6
         else:
             return 7
-    def cell(self, row:int) -> Cell:
+
+    def cell(self, row: int) -> Cell:
         if type(row) is not int:
             raise TypeError(row)
         return Cell[self.name + str(row)]
-    def ep_cell(self, player:Player):
+
+    def ep_cell(self, player: Player):
         row = self._pawnstart(player.invert())
         if player == Player.BLACK:
             row += 1
@@ -59,13 +59,16 @@ class Column(IntEnum):
             row -= 1
         ans = self.cell(row)
         return ans
+
     def height(self) -> int:
         return 11 - abs(self.value - 6)
-    def pawnstart(self, player:Player) -> Cell:
+
+    def pawnstart(self, player: Player) -> Cell:
         row = self._pawnstart(player)
         ans = self.cell(row)
         return ans
-    def promotion(self, player:Player) -> Cell:
+
+    def promotion(self, player: Player) -> Cell:
         if type(player) is not Player:
             raise TypeError(player)
         if player == Player.BLACK:
@@ -76,30 +79,31 @@ class Column(IntEnum):
         return ans
 
 
-
-
-
-
 # Cell
 class BaseCell:
-    def apply(self, vector:Vector) -> typing.Self:
+    def apply(self, vector: Vector) -> typing.Self:
         cls = type(self)
         ans = cls(self.value + vector)
         return ans
+
     def color(self) -> Color:
         desc = self.value.description()
         residue = (sum(desc) + 1) % 3
         value = residue / 2
         ans = Color(value)
         return ans
+
     def column(self) -> Column:
         return Column[self.name[0]]
-    def count_up(self, *, 
-        vector:Vector,
-        start:int=0,
+
+    def count_up(
+        self,
+        *,
+        vector: Vector,
+        start: int = 0,
         stop=None,
     ) -> typing.Generator[
-        typing.Tuple[int, typing.Self],
+        tuple[int, typing.Self],
         None,
         None,
     ]:
@@ -114,43 +118,54 @@ class BaseCell:
                 return
             yield n, ans
             u += vector
+
     def hflip(self) -> typing.Self:
         cls = type(self)
         return cls(self.value.hflip())
-    def native(self) -> typing.Union[Piece, None]:
+
+    def native(self) -> Piece | None:
         return NATIVES.get(self)
-    def pawn_legal(self, player:Player) -> bool:
+
+    def pawn_legal(self, player: Player) -> bool:
         if type(player) is not Player:
             raise TypeError(player)
         if self.promotion(player):
             return False
         if player == Player.WHITE:
-            return self.row() >= self.column().height() - 6 
+            return self.row() >= self.column().height() - 6
         else:
             return self.row() <= 7
-    def promotion(self, 
-        player:typing.Optional[Player]=None,
-    ) -> typing.Union[bool, typing.Optional[Player]]:
+
+    def promotion(
+        self,
+        player: Player | None = None,
+    ) -> bool | Player | None:
         if player is not None:
             return self == self.column().promotion(player)
         for player in Player:
             if self == self.column().promotion(player):
                 return player
         return None
+
     def row(self) -> int:
         return int(self.name[1:])
-    def vector_from(self, other:typing.Self) -> Vector:
+
+    def vector_from(self, other: typing.Self) -> Vector:
         return -self.vector_to(other)
-    def vector_to(self, other:typing.Self) -> Vector:
+
+    def vector_to(self, other: typing.Self) -> Vector:
         cls = type(self)
         if type(other) is not cls:
             raise TypeError(other)
         ans = other.value - self.value
         return ans
+
     def vflip(self) -> typing.Self:
         cls = type(self)
         return cls(self.value.vflip())
-def celldict() -> typing.Dict[str, Vector]:
+
+
+def celldict() -> dict[str, Vector]:
     ans = dict()
     for column in Column:
         x = min(0, 6 - column.value)
@@ -159,31 +174,36 @@ def celldict() -> typing.Dict[str, Vector]:
             z = r - 6
             ans[column.name + str(r)] = Vector(x, y, z)
     return ans
-Cell = Enum('Cell', celldict(), type=BaseCell)
+
+
+Cell = Enum("Cell", celldict(), type=BaseCell)
 
 
 # CELLS
 CELLS = tuple(Cell)
 
+
 # NATIVES
-def blacknatives() -> typing.Dict[str, str]:
+def blacknatives() -> dict[str, str]:
     ans = dict()
-    ans['c8'] = 'r'
-    ans['d9'] = 'n'
-    ans['e10'] = 'q'
-    ans['f9'] = 'b'
-    ans['f10'] = 'b'
-    ans['f11'] = 'b'
-    ans['g10'] = 'k'
-    ans['h9'] = 'n'
-    ans['i8'] = 'r'
+    ans["c8"] = "r"
+    ans["d9"] = "n"
+    ans["e10"] = "q"
+    ans["f9"] = "b"
+    ans["f10"] = "b"
+    ans["f11"] = "b"
+    ans["g10"] = "k"
+    ans["h9"] = "n"
+    ans["i8"] = "r"
     for column in Column:
         if column in [Column.a, Column.l]:
             continue
         cellname = column.pawnstart(Player.BLACK).name
-        ans[cellname] = 'p'
+        ans[cellname] = "p"
     return ans
-def natives() -> typing.Dict[Cell, Piece]:
+
+
+def natives() -> dict[Cell, Piece]:
     ans = dict()
     for k, v in blacknatives().items():
         blacksCell = Cell[k]
@@ -193,11 +213,11 @@ def natives() -> typing.Dict[Cell, Piece]:
         whitesPiece = blacksPiece.invert()
         ans[whitesCell] = whitesPiece
     return ans
+
+
 NATIVES = natives()
 for K, V in NATIVES.items():
     if V is None:
         continue
     if type(V) is not Piece:
         raise TypeError
-
-

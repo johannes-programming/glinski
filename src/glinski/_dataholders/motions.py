@@ -1,29 +1,32 @@
-import typing
 from dataclasses import dataclass
 
 from isometric import Vector
 
 from glinski._enums import *
 
-__all__ = ['Motion']
+__all__ = ["Motion"]
+
 
 @dataclass(frozen=True)
 class BaseMotion:
     # fields
     _abs: float
-    _items: typing.FrozenSet[Vector]
+    _items: frozenset[Vector]
+
     # methods
     #   dunder
     def __abs__(self):
         return self._abs
+
     def __iter__(self):
         return iter(self._items)
+
     def __len__(self):
         return len(self._items)
 
 
 class Motion(BaseMotion):
-    def __init__(self, unit:Vector, *, rotate:bool) -> None:
+    def __init__(self, unit: Vector, *, rotate: bool) -> None:
         if type(unit) is not Vector:
             raise TypeError(unit)
         if type(rotate) is not bool:
@@ -41,4 +44,3 @@ class Motion(BaseMotion):
             _abs=float(abs(unit)),
             _items=frozenset(items),
         )
-

@@ -25,6 +25,3 @@ class TerminationKind(Enum):
         if x is None:
             return None
         return 1.0 - x
-
-
-    

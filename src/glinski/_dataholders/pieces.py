@@ -6,21 +6,23 @@ from dataclasses import dataclass
 from glinski._enums.pieces import *
 from glinski._enums.players import *
 
-__all__ = ['Piece']
+__all__ = ["Piece"]
 
 WHITE_SYMBOLS = {
-    PieceKind.PAWN:'P',
-    PieceKind.KNIGHT:'N',
-    PieceKind.BISHOP:'B',
-    PieceKind.ROOK:'R',
-    PieceKind.QUEEN:'Q',
-    PieceKind.KING:'K',
+    PieceKind.PAWN: "P",
+    PieceKind.KNIGHT: "N",
+    PieceKind.BISHOP: "B",
+    PieceKind.ROOK: "R",
+    PieceKind.QUEEN: "Q",
+    PieceKind.KING: "K",
 }
+
 
 @dataclass(frozen=True)
 class BasePiece:
-    kind:PieceKind
-    player:Player
+    kind: PieceKind
+    player: Player
+
     @classmethod
     def from_symbol(cls, symbol: str) -> Piece:
         if type(symbol) is not str:
@@ -33,6 +35,7 @@ class BasePiece:
                 player=Player(white_symbol == symbol),
             )
         raise ValueError(symbol)
+
     def invert(self) -> typing.Self:
         cls = type(self)
         ans = cls(
@@ -40,11 +43,13 @@ class BasePiece:
             player=self.player.invert(),
         )
         return ans
+
     def symbol(self) -> str:
         ans = WHITE_SYMBOLS[self.kind]
         if self.player == Player.BLACK:
             ans = ans.lower()
         return ans
+
     def unicode_symbol(self) -> str:
         code = 9824
         code -= int(self.player.value) * 6
@@ -52,10 +57,13 @@ class BasePiece:
         ans = chr(code)
         return ans
 
+
 class Piece(BasePiece):
-    def __init__(self, *, 
-        kind:PieceKind, 
-        player:Player,
+    def __init__(
+        self,
+        *,
+        kind: PieceKind,
+        player: Player,
     ):
         if type(kind) is not PieceKind:
             raise TypeError(kind)
@@ -65,4 +73,3 @@ class Piece(BasePiece):
             kind=kind,
             player=player,
         )
-    

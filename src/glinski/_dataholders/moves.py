@@ -8,22 +8,20 @@ from glinski._enums import *
 
 from .pieces import *
 
-__all__ = ['Move']
+__all__ = ["Move"]
 
 PROMOTIONS_BY_UCI_NOTATION = dict(
-    n = PieceKind.KNIGHT,
-    b = PieceKind.BISHOP,
-    r = PieceKind.ROOK,
-    q = PieceKind.QUEEN,
+    n=PieceKind.KNIGHT,
+    b=PieceKind.BISHOP,
+    r=PieceKind.ROOK,
+    q=PieceKind.QUEEN,
 )
 OPTIONAL_PIECEKIND = typing.Optional[PieceKind]
 
-def _pieces(*kinds:PieceKind):
-    return {
-        Piece(kind=t, player=p)
-        for t in kinds
-        for p in Player
-    }
+
+def _pieces(*kinds: PieceKind):
+    return {Piece(kind=t, player=p) for t in kinds for p in Player}
+
 
 @dataclass(frozen=True)
 class BaseMove:
@@ -35,7 +33,7 @@ class BaseMove:
     # methods
     #   public
     @classmethod
-    def from_uci(cls, value) -> typing.Optional[typing.Self]:
+    def from_uci(cls, value) -> typing.Self | None:
         value = str(value)
         value = value.lower()
         if value == "0000":
@@ -58,7 +56,7 @@ class BaseMove:
         )
         return ans
 
-    def suspects(self) -> typing.Set[Piece]:
+    def suspects(self) -> set[Piece]:
         if self.promotion in {PieceKind.PAWN, PieceKind.KING}:
             return set()
         if self.promotion is not None:
@@ -79,15 +77,15 @@ class BaseMove:
         n, w = v.factorize()
         a = float(abs(w))
         s = w.digest().y
-        if a == 7 ** .5:
+        if a == 7**0.5:
             if n > 1:
                 return set()
             return _pieces(
                 PieceKind.KNIGHT,
             )
-        if a == 3 ** .5:
+        if a == 3**0.5:
             ans = _pieces(
-                PieceKind.BISHOP, 
+                PieceKind.BISHOP,
                 PieceKind.QUEEN,
             )
             if n > 1:
@@ -100,9 +98,9 @@ class BaseMove:
                 return ans
             ans.add(Piece(kind=PieceKind.PAWN, player=p))
             return ans
-        if a == 1 ** .5:
+        if a == 1**0.5:
             ans = _pieces(
-                PieceKind.ROOK, 
+                PieceKind.ROOK,
                 PieceKind.QUEEN,
             )
             if n > 2:
@@ -127,7 +125,7 @@ class BaseMove:
             return ans
         return set()
 
-    def trajectory(self) -> typing.List[Cell]:
+    def trajectory(self) -> list[Cell]:
         w = self.vector().factorize()[1]
         c = self.from_cell
         ans = list()
@@ -135,23 +133,20 @@ class BaseMove:
             ans.append(c)
             c = c.apply(w)
         return ans
-            
+
     def vector(self) -> Vector:
         return self.from_cell.vector_to(self.to_cell)
-
-
-
-
-
 
 
 class Move(BaseMove):
     # methods
     #   dunder
-    def __init__(self, *,
-        from_cell:Cell,
-        to_cell:Cell,
-        promotion:OPTIONAL_PIECEKIND,
+    def __init__(
+        self,
+        *,
+        from_cell: Cell,
+        to_cell: Cell,
+        promotion: OPTIONAL_PIECEKIND,
     ) -> None:
         for cell in (from_cell, to_cell):
             if type(cell) is not Cell:
@@ -164,8 +159,10 @@ class Move(BaseMove):
             to_cell=to_cell,
             promotion=promotion,
         )
+
     def __repr__(self) -> str:
         return str(self)
+
     def __str__(self) -> str:
         ans = ""
         ans += self.from_cell.name
@@ -176,5 +173,3 @@ class Move(BaseMove):
                     ans += k
                     break
         return ans
-
-    

@@ -6,15 +6,15 @@ from glinski._dataholders.terminations import *
 from glinski._enums import *
 from glinski._errors import *
 
-__all__ = ['Game']
+__all__ = ["Game"]
 
 NATIVE_POSITION = Position.native()
 
-class Game:
 
+class Game:
     # methods
     #   dunder
-    def __init__(self, root:Position=NATIVE_POSITION) -> None:
+    def __init__(self, root: Position = NATIVE_POSITION) -> None:
         if type(root) is not Position:
             raise TypeError(root)
         if not root.is_legal():
@@ -22,15 +22,18 @@ class Game:
         self._moves = list()
         self._positions = [root]
         self._offers = dict()
+
     def __len__(self):
         return len(self._moves)
-        
+
     #   protected
     def _assume_no_termation(self):
         if self.termination() is not None:
             raise GameAlreadyOverError
+
     def _is_zeroing(self, index):
         return self.positions()[index].is_zeroing(self.moves()[index])
+
     def _terminate(self, *args, **kwargs):
         self._assume_no_termation()
         self._termination = Termination(
@@ -38,6 +41,7 @@ class Game:
             **kwargs,
         )
         self._offers = dict()
+
     def _terminate_by_boredom(self):
         if self.repetition() >= 5:
             self._terminate(
@@ -52,6 +56,7 @@ class Game:
         else:
             return True
         return False
+
     def _terminate_by_position(self):
         t = self.position().termination()
         if t is None:
@@ -62,6 +67,7 @@ class Game:
             outcome=t.outcome,
         )
         return True
+
     def _terminate_by_stack(self):
         if self._terminate_by_position():
             return True
@@ -69,10 +75,9 @@ class Game:
             return True
         return False
 
-
     #   public
 
-    def append(self, move:Move) -> None:
+    def append(self, move: Move) -> None:
         self._assume_no_termation()
         before = self.position()
         afterwards = before.apply(move)
@@ -82,7 +87,7 @@ class Game:
         self._moves.append(move)
         self._positions.append(afterwards)
         self._terminate_by_stack()
-    
+
     def copy(self) -> typing.Self:
         cls = type(self)
         ans = cls(self.root())
@@ -91,12 +96,12 @@ class Game:
         ans._offers = dict(self._offers)
         return ans
 
-    def current_offer_by(self, player:Player):
+    def current_offer_by(self, player: Player):
         if type(player) is not Player:
             raise TypeError(player)
         return self._current_offer_by.get(player)
-    
-    def extend(self, moves:typing.Iterable[Move]) -> None:
+
+    def extend(self, moves: typing.Iterable[Move]) -> None:
         for move in moves:
             self.append(move)
 
@@ -108,28 +113,28 @@ class Game:
                 return j
         return l
 
-    def moves(self) -> typing.Tuple[Move]:
+    def moves(self) -> tuple[Move]:
         return tuple(self._moves)
-    
+
     def pop(self) -> Move:
-        ans, = self.rewind(1)
+        (ans,) = self.rewind(1)
         return ans
-    
+
     def position(self) -> Position:
         return self.positions()[-1]
 
-    def positions(self) -> typing.Tuple[Position]:
+    def positions(self) -> tuple[Position]:
         return tuple(self._positions)
-    
+
     def repetition(self) -> int:
-        lastpositions = self.positions()[-self.halfmove_clock():]
+        lastpositions = self.positions()[-self.halfmove_clock() :]
         ans = 0
         for p in lastpositions:
             if p == self.positions()[-1]:
                 ans += 1
         return ans
-    
-    def rewind(self, count:int) -> typing.List[Move]:
+
+    def rewind(self, count: int) -> list[Move]:
         if type(count) is not int:
             raise TypeError(count)
         if not (0 <= count <= len(self)):
@@ -141,17 +146,12 @@ class Game:
         self._termination = None
         self._terminate_by_stack()
         return ans
-    
+
     def root(self):
         return self.positions()[0]
-    
+
     def termination(self):
         return self._termination
-    
+
     def turn(self):
         return self.position().turn()
-
-
-
-
-
