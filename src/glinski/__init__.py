@@ -1,3 +1,7 @@
-from ._dataholders import *
-from ._enums import *
-from ._errors import *
+"""..."""
+
+from __future__ import annotations
+
+__all__: list[str] = ["enum"]
+
+from glinski import enum
